@@ -1,0 +1,165 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{amsmath,amssymb}\usepackage{booktabs}\usepackage{graphicx}\usepackage{url}\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\setlength{\parskip}{4pt}
+\title{Supplementary material for ``A Predictive Decision System for Counter-Insurgency under Incomplete Observability''\\[4pt]\large Masked data and notebooks to replicate Tables 2, 3 and 4 and Figure 5}
+\date{}
+\begin{document}\maketitle\sloppy
+\section{Purpose}
+The recorded locations of the insurgent groups used in the paper are real operational data that cannot be shared. This folder contains a masked version of these data and the notebooks that estimate the five models of the paper on them and produce Tables 2, 3 and 4 and Figure 5 in the format of the paper. The masking changes the coordinates, the days, the region and the districts, so that the real locations cannot be recovered. It keeps the time between records exactly, and the distances between records up to a small random perturbation.
+
+The state-level results on the masked data are very close to those of the paper. For every model, the percentage of locations found within 1,000 sq km differs from the paper by at most 1.0 percentage points (52.1\% against 53.1\% for the LGM-GA-KDE), the percentage with EMP below 10 km by at most 0.5 points, and the ranking of the models is the same. The region and its districts, however, are synthetic. The state is replaced by a neutral region with the same number of 1 km boxes, which follows the recorded locations, and the region is divided into 24 synthetic districts with the same areas as the 24 real districts (1,336 to 7,170 sq km) but different shapes and positions. The district-level results therefore differ more from those of the paper (by at most 3.0 points in the percentage found within 1,000 sq km).
+
+\section{The masked data}
+\textbf{\texttt{data/raw/model\_data.csv}} has one row per recorded location (2,304 rows), in the order used by the notebooks (by group and then by day), with the columns
+\begin{itemize}
+\item \texttt{t}: the day of the record, on a shifted day count (only differences between days are meaningful);
+\item \texttt{group}: Group A, B, C or D, as in the paper;
+\item \texttt{x\_km}, \texttt{y\_km}: the coordinates of the location in km, on a plane with arbitrary origin and orientation;
+\item \texttt{on\_grid}: 1 if the location lies in the region, and 0 for the 24 locations just outside it, which are used as history but not predicted, as in the paper.
+\end{itemize}
+\textbf{\texttt{data/raw/grid.csv}} has one row per 1 km box of the region (79,647 boxes, as many as the grid of the paper), with \texttt{box\_id}, the coordinates \texttt{x\_km} and \texttt{y\_km} of the box centre, and \texttt{district} (District 1 to District 24, synthetic). Figure~\ref{F:map} shows the masked data.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.62\textwidth]{fig_masked_map}
+\caption{\label{F:map}Masked data: the region, shaded by synthetic district, and the recorded locations of the four groups.}
+\end{figure}
+
+\section{Folder contents and notebooks}
+\begin{center}\small
+\begin{tabular}{lp{10cm}}
+\toprule
+Item & Contents\\
+\midrule
+\texttt{01} to \texttt{07} \texttt{.ipynb} & the notebooks (Table~\ref{T:nb}), saved with the output of our run\\
+\texttt{data/raw/} & \texttt{model\_data.csv} and \texttt{grid.csv} (masked)\\
+\texttt{data/processed/} & the outputs of our run (Section~\ref{S:out}); new runs write here\\
+\texttt{fig\_masked\_map.pdf} & the map of Figure~\ref{F:map}\\
+\texttt{README.md} & a short version of this document\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{table}[ht]\centering\small
+\caption{\label{T:nb}Notebooks, in the order in which they are run. Outputs are written to \texttt{data/processed/}. Running times are those of our run on one processor.}
+\begin{tabular}{p{3.6cm}p{4.3cm}p{5.2cm}r}
+\toprule
+Notebook & Model or output & Outputs & Time\\
+\midrule
+\texttt{01\_LGM\_RW.ipynb} & LGM-RW & \texttt{\footnotesize Instances\_LGM-RW.csv, Posterior\_LGM-RW.csv} & 6 min\\
+\texttt{02\_LGM\_GP.ipynb} & LGM-GP (exponential covariance, Kalman filter) & \texttt{\footnotesize Instances\_LGM-GP.csv, Posterior\_LGM-GP.csv} & 1.5 h\\
+\texttt{03\_LGM\_TW\_KDE.ipynb} & LGM-TW-KDE & \texttt{\footnotesize Instances\_LGM-TW-KDE.csv, Posterior\_LGM-TW-KDE.csv} & 17 min\\
+\texttt{04\_LGM\_GA\_KDE.ipynb} & LGM-GA-KDE (preferred model) & \texttt{\footnotesize Instances\_LGM-GA-KDE.csv, Posterior\_LGM-GA-KDE.csv} & 62 min\\
+\texttt{05\_GA\_KDE.ipynb} & GA-KDE applied to each group as a whole & \texttt{\footnotesize Instances\_GA-KDE.csv, Posterior\_GA-KDE.csv} & 10 min\\
+\texttt{06\_tables.ipynb} & Tables 2, 3 and 4 (needs 01 to 05) & \texttt{\footnotesize Table2.csv, Table3.csv, Table4.csv, Tables.tex} & seconds\\
+\texttt{07\_figure5.ipynb} & Figure 5 (needs 01 to 05) & \texttt{\footnotesize fig\_results\_search.pdf, .eps} & seconds\\
+\bottomrule
+\end{tabular}
+\end{table}
+Each model notebook writes \texttt{Instances\_<model>.csv} (RAM and EMP of every predicted location at the state and district levels) and \texttt{Posterior\_<model>.csv} (log predictive density of each day and the posterior mean and 95\% interval of every parameter after each day, by group). \texttt{06\_tables.ipynb} reads the ten files and writes \texttt{Table2.csv}, \texttt{Table3.csv}, \texttt{Table4.csv} and the LaTeX rows \texttt{Tables.tex}, and \texttt{07\_figure5.ipynb} draws Figure 5. The models, the gang rule and all settings are those of the paper. Since the masked data have planar coordinates only, the gang rule measures planar distances.
+
+\section{How to run the notebooks}
+\subsection*{Locally, in JupyterLab (for example from the Anaconda distribution of Python)}
+\begin{enumerate}
+\item Install Python 3 with numpy, pandas, scipy and matplotlib. The Anaconda distribution includes all of them.
+\item Open JupyterLab (in Anaconda Navigator, click \emph{Launch} under JupyterLab) and go to this folder.
+\item Open \texttt{01\_LGM\_RW.ipynb} and choose \emph{Run $\rightarrow$ Run All Cells}. The notebook reads \texttt{model\_data.csv} and \texttt{grid.csv} from \texttt{data/raw/} and writes its outputs to \texttt{data/processed/}, both under the folder of the notebook. It is finished when the last cell before ``Download the outputs'' prints ``Saved Instances\_\dots''.
+\item Do the same for \texttt{02} to \texttt{05}, then \texttt{06\_tables.ipynb} and \texttt{07\_figure5.ipynb}.
+\end{enumerate}
+The first model notebook that is run computes the gang labels of the 270 settings of the gang rule (a few minutes) and saves them in \texttt{data/processed/GangLabels.npz}; the other notebooks reuse them. Keep the computer awake during the long runs.
+
+\subsection*{In Google Colab}
+\begin{enumerate}
+\item Open a model notebook (01 to 05) in Colab. No Google Drive is needed.
+\item In the Files pane, create the folder \texttt{data/raw} (or run the first code cell, which creates it), upload \texttt{model\_data.csv} and \texttt{grid.csv} into it, and choose \emph{Runtime $\rightarrow$ Run all}. The last cell downloads the outputs.
+\item For \texttt{06\_tables.ipynb} and \texttt{07\_figure5.ipynb}, upload the ten files \texttt{Instances\_<model>.csv} and \texttt{Posterior\_<model>.csv} into \texttt{data/raw/} and run all cells.
+\end{enumerate}
+
+\subsection*{Settings}
+All notebooks use the settings of the paper: the parameter grids of Table 1 (270 settings of the gang rule), the forgetting factor $\lambda=0.99$, the background weight $\epsilon=0.01$, a location is predicted only when its group has at least five earlier recorded locations, and the out-of-sample validation by RAM and EMP at the state (whole region) and district levels. The estimation is deterministic, so a new run reproduces the outputs exactly.
+
+
+\clearpage
+\section{Results on the masked data}\label{S:out}
+Tables~\ref{T:m2}, \ref{T:m3} and \ref{T:m4} and Figure~\ref{F:m5} give the outputs of the notebooks on the masked data. The state-level results and the ranking of the models are very close to those of the paper. The district-level results differ more, because the districts are synthetic. The posterior means of $\theta$ and $\alpha$ are close to those of the paper, and $h$ is slightly larger for groups B and C (by about 0.1 km), since the perturbation spreads the recorded locations slightly. The parameters of the gang rule ($R_0$, $K$, $R_{\rm area}$ and $v$) are weakly identified, as their wide credible intervals show, and the small perturbation of the distances changes a few gang assignments and shifts their posterior means more.
+
+\begin{table}[ht]
+\centering\setlength{\tabcolsep}{3.5pt}
+\caption{\label{T:m2}Masked data, predictive performance on the 2,260 recorded locations of 2019--2024 (out of sample), forgetting factor $\lambda=0.99$ (format of Table 2 of the paper). Cumulative log predictive likelihood over all groups (higher is better). The best value of each column at each level is in bold.}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{RAM (sq km)} & \multicolumn{3}{c}{EMP (km)} & Log\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+ & \%\,$<$ & \%\,$<$ & & & \%\,$<$ & \%\,$<$ & & predictive\\
+Model & 500 & 1,000 & Avg & Median & 5 & 10 & Avg & likelihood\\
+\midrule
+\multicolumn{9}{l}{State level}\\
+LGM-RW & 34.7 & 45.0 & 6,302 & 1,360 & 27.8 & 43.3 & 24.1 & $-$21,196\\
+LGM-GP & 35.5 & 45.6 & 5,738 & 1,274 & 27.9 & 44.9 & 24.8 & $-$21,058\\
+LGM-TW-KDE & 37.0 & 49.0 & \textbf{4,850} & 1,063 & 28.5 & 45.4 & 24.7 & $-$20,832\\
+LGM-GA-KDE & \textbf{41.9} & \textbf{52.1} & 4,914 & \textbf{872} & \textbf{37.9} & \textbf{56.5} & \textbf{18.0} & \textbf{$-$20,289}\\
+\addlinespace
+GA-KDE & 39.7 & 52.0 & 4,968 & 914 & 33.2 & 52.3 & 20.7 & $-$20,643\\
+\midrule
+\multicolumn{9}{l}{District level}\\
+LGM-RW & 67.1 & 80.3 & 595 & 195 & 57.7 & 78.5 & 6.7 & \\
+LGM-GP & 67.6 & 81.9 & 553 & 182 & 60.3 & 82.0 & 6.3 & \\
+LGM-TW-KDE & 73.3 & 84.6 & 477 & 139 & 61.6 & 82.3 & 6.2 & \\
+LGM-GA-KDE & \textbf{74.2} & \textbf{85.0} & \textbf{471} & \textbf{130} & \textbf{65.1} & \textbf{84.0} & \textbf{5.8} & \\
+\addlinespace
+GA-KDE & 73.8 & 84.8 & 474 & \textbf{130} & 63.6 & \textbf{84.0} & \textbf{5.8} & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\setlength{\tabcolsep}{4pt}
+\caption{\label{T:m3}Masked data, paired comparisons of the LGM-GA-KDE with the other models on the same recorded locations (format of Table 3 of the paper). Difference in the percentage of locations with RAM below 1,000 sq km and with EMP below 10 km (percentage points, exact McNemar test), and median of the paired differences in RAM (sq km) and EMP (km) (Wilcoxon signed-rank test), with $p$-values in parentheses. Positive differences in the percentages and negative differences in RAM and EMP favour the LGM-GA-KDE.}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrr}
+\toprule
+Comparison & \% RAM $<$1,000 & Median RAM difference & \% EMP $<$10 & Median EMP difference\\
+\midrule
+\multicolumn{5}{l}{State level}\\
+LGM-GA-KDE vs LGM-RW & +7.2 ($<$0.001) & $-$102 ($<$0.001) & +13.3 ($<$0.001) & $-$1.3 ($<$0.001)\\
+LGM-GA-KDE vs LGM-GP & +6.5 ($<$0.001) & $-$55 ($<$0.001) & +11.7 ($<$0.001) & $-$1.0 ($<$0.001)\\
+LGM-GA-KDE vs LGM-TW-KDE & +3.1 ($<$0.001) & $-$14 (0.001) & +11.2 ($<$0.001) & $-$1.2 ($<$0.001)\\
+LGM-GA-KDE vs GA-KDE & +0.1 (0.860) & $-$4 (0.002) & +4.3 ($<$0.001) & $-$0.2 ($<$0.001)\\
+\midrule
+\multicolumn{5}{l}{District level}\\
+LGM-GA-KDE vs LGM-RW & +4.7 ($<$0.001) & $-$12 ($<$0.001) & +5.4 ($<$0.001) & $-$0.1 ($<$0.001)\\
+LGM-GA-KDE vs LGM-GP & +3.1 ($<$0.001) & $-$8 ($<$0.001) & +1.9 (0.004) & $-$0.1 ($<$0.001)\\
+LGM-GA-KDE vs LGM-TW-KDE & +0.4 (0.440) & 0 (0.071) & +1.7 (0.007) & $-$0.1 ($<$0.001)\\
+LGM-GA-KDE vs GA-KDE & +0.2 (0.716) & 0 (0.010) & 0.0 (1.000) & 0.0 (0.184)\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\label{T:m4}Masked data, LGM-GA-KDE, posterior mean and 95\% credible interval of the parameters after the last day of data, by group (format of Table 4 of the paper). For the parameters of the gang rule, the mean and interval are over the 270 settings. The last rows give $p=1-e^{-1/\theta}$ and the spread $h\sqrt{1+pU}$ of the kernel of a location followed by $U$ days without a record of its gang, at the posterior means.}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrr}
+\toprule
+Parameter & Group A & Group B & Group C & Group D\\
+\midrule
+$\theta$ (days) & 16 [16, 16] & 8 [4, 16] & 8 [4, 16] & 4 [2, 4]\\
+$h$ (km) & 0.50 [0.50, 0.50] & 0.98 [0.75, 1.50] & 1.27 [1.00, 1.50] & 1.01 [1.00, 1.50]\\
+$\theta_\pi$ (days) & 154 [50, 500] & 800 [100, 2000] & 1452 [500, 2000] & 1384 [500, 2000]\\
+$\alpha$ & 1.00 [1.00, 1.00] & 1.24 [1.00, 1.50] & 1.52 [1.50, 2.00] & 1.24 [1.00, 1.50]\\
+$R_0$ (km) & 12.9 [10.0, 15.0] & 6.7 [5.0, 15.0] & 9.3 [5.0, 15.0] & 9.5 [5.0, 15.0]\\
+$K$ & 8.2 [5.0, 15.0] & 10.0 [5.0, 15.0] & 10.2 [5.0, 15.0] & 8.6 [5.0, 15.0]\\
+$R_{\rm area}$ (km) & 30 [25, 35] & 67 [25, 250] & 31 [25, 50] & 34 [25, 150]\\
+$v$ (km per day) & 11.4 [2.0, 15.0] & 2.9 [2.0, 10.0] & 8.2 [2.0, 15.0] & 5.1 [2.0, 15.0]\\
+\addlinespace
+$p=1-e^{-1/\theta}$ & 0.06 & 0.11 & 0.12 & 0.24\\
+Spread $h\sqrt{1+pU}$, $U=30$ days (km) & 0.8 & 2.0 & 2.7 & 2.9\\
+Spread $h\sqrt{1+pU}$, $U=200$ days (km) & 1.8 & 4.7 & 6.3 & 7.2\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\textwidth]{data/processed/fig_results_search}
+\caption{\label{F:m5}Masked data, search efficiency of the models (format of Figure 5 of the paper). (a) Percentage of the recorded locations found within a given area monitored (RAM, log scale). (b) Percentage of the recorded locations with EMP below a given distance. The dashed lines mark 1,000 sq km and 10 km.}
+\end{figure}
+\end{document}
