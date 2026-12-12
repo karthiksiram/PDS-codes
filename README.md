@@ -2,9 +2,9 @@
 
 Code and masked data accompanying the paper "A Predictive Decision System for Counter-Insurgency under Incomplete Observability".
 
-The recorded locations of the insurgent groups used in the paper are real operational data that cannot be shared. This folder contains a masked version of these data and the notebooks that estimate the five models of the paper on them and produce Tables 2, 3 and 4 and Figure 5 in the format of the paper. The masking changes the coordinates, the days, the region and the districts, so that the real locations cannot be recovered, while it keeps the time between records exactly and the distances between records up to a small random perturbation.
+The recorded locations of insurgent groups used in the paper are real operational data of a confidential nature, and so they cannot be shared in their original form. Instead, we provide a masked version of the data, along with the notebooks that we use to fit the five models of the paper. The notebooks produce Tables 2, 3 and 4 and Figure 5 in the same format as in the paper. In the masked data, the coordinates, the days, the region and the districts are all changed so that the real locations cannot be recovered. However, the time between any two records is kept as it is, and the distance between them is changed only by a small amount.
 
-The state-level results on the masked data are very close to those of the paper, and the ranking of the models is the same. The region and its 24 districts are synthetic: the districts have the same areas as the real districts but different shapes and positions, so the district-level results differ more from those of the paper. Details and the results of our run are in `masked_data_supplement.pdf`.
+At the state level, the results on the masked data are very close to those in the paper, and the models are ranked in the same order. The region and the districts, on the other hand, are synthetic. The 24 districts have the same areas as the real districts, but with different shapes and positions. So the district-level results differ more from the paper. More details and the results of our run are in `masked_data_supplement.pdf`.
 
 ## Contents
 
@@ -27,12 +27,12 @@ The state-level results on the masked data are very close to those of the paper,
 
 **Locally (for example JupyterLab from the Anaconda distribution of Python).** Python 3 with numpy, pandas, scipy and matplotlib is needed. Open this folder in JupyterLab, open `01_LGM_RW.ipynb` and choose Run › Run All Cells. Then run `02` to `05`, `06_tables.ipynb` and `07_figure5.ipynb` in the same way. Each notebook reads `model_data.csv` and `grid.csv` from `data/raw/` and writes its outputs to `data/processed/`.
 
-**Google Colab.** Open a notebook (no Google Drive is needed), upload `model_data.csv` and `grid.csv` into `data/raw/` with the Files pane, and run all cells; the last cell downloads the outputs. For `06_tables.ipynb` and `07_figure5.ipynb`, upload the ten `Instances_<model>.csv` and `Posterior_<model>.csv` files into `data/raw/`.
+**Google Colab.** Open one of the notebooks. Google Drive is not needed. Upload `model_data.csv` and `grid.csv` into `data/raw/` with the Files pane and run all cells. The last cell downloads the outputs. For `06_tables.ipynb` and `07_figure5.ipynb`, upload the ten `Instances_<model>.csv` and `Posterior_<model>.csv` files into `data/raw/`.
 
-The first model notebook that is run computes the gang labels of the 270 settings of the gang rule (a few minutes) and saves them in `data/processed/GangLabels.npz`, so that the other notebooks reuse them.
+The first model notebook to be run computes the gang labels for the 270 settings of the gang rule, which takes a few minutes. These are saved in `data/processed/GangLabels.npz` and reused by the other notebooks.
 
 ## Settings and running time
 
-All notebooks use the settings of the paper: the parameter grids of Table 1 (270 settings of the gang rule), forgetting factor 0.99, background weight 0.01, and out-of-sample validation by RAM and EMP at the state (whole region) and district levels. The estimation is deterministic, so the outputs in `data/processed/` are reproduced exactly.
+All the notebooks use the same settings as the paper. We use the parameter grids of Table 1, which give 270 settings of the gang rule, the forgetting factor 0.99 and the background weight 0.01. The out-of-sample validation is based on RAM and EMP, at the state (whole region) and district levels. The estimation is deterministic, and so a new run gives exactly the same outputs as in `data/processed/`.
 
-Approximate running time on one processor: LGM-RW and GA-KDE about 10 minutes each, LGM-TW-KDE and LGM-GA-KDE about 20 to 60 minutes each, LGM-GP a few hours.
+On one processor, our run took about 6 minutes for LGM-RW, 10 minutes for GA-KDE, 17 minutes for LGM-TW-KDE, 62 minutes for LGM-GA-KDE and 1.5 hours for LGM-GP.
